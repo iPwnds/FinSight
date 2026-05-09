@@ -1,0 +1,15 @@
+.env
+.claude/
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.db
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.cache/
+evaluation/data/
+watchlist.json
