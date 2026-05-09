@@ -1,6 +1,6 @@
-# Technical Report — FinSight
+# Technical Report - FinSight
 
-**Author:** Florian Braun · UCLL Advanced AI  
+**Author:** Florian Braun
 **Repository:** https://github.com/iPwnds/FinSight  
 **HuggingFace:** https://huggingface.co/iPwnds
 
