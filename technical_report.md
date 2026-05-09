@@ -18,7 +18,7 @@ Repository: https://github.com/iPwnds/FinSight
 
 ## 2. Data
 
-**Sentiment classifier:** The Financial PhraseBank dataset (Malo et al., 2014) — specifically the AllAgree subset of 2,264 sentences where all annotators agreed on the label. Label distribution: neutral 61%, positive 25%, negative 13%. Split 80/10/10 (train: 1,811 · val: 226 · test: 227, seed=42). Tokenized at max_length=128.
+**Sentiment classifier:** The Financial PhraseBank dataset (Malo et al., 2014), specifically the AllAgree subset of 2,264 sentences where all annotators agreed on the label. Label distribution: neutral 61%, positive 25%, negative 13%. Split 80/10/10 (train: 1,811 · val: 226 · test: 227, seed=42). Tokenized at max_length=128.
 
 **Generative model:** No public dataset exists for financial analyst text generation, so I generated training data from scratch using `scripts/generate_training_data.py`. The script fetches live fundamentals, price history, and news for 53 large-cap tickers across all major sectors via yfinance, constructs structured prompts, and calls the base Qwen2.5-1.5B-Instruct model to generate reference analyst responses. This produced 156 instruction pairs: 51 stock analyses, 104 Q&A examples, 1 market overview. Split 90/10 (train: 140 · test: 16, seed=42), sequences capped at 512 tokens.
 
@@ -26,11 +26,11 @@ Repository: https://github.com/iPwnds/FinSight
 
 ## 3. Model & Methods
 
-### Sentiment Classifier — `iPwnds/finsentiment-distilbert`
+### Sentiment Classifier - `iPwnds/finsentiment-distilbert`
 
 DistilBERT (`distilbert-base-uncased`, 66M parameters) with a sequence classification head, fine-tuned end-to-end. Training: 5 epochs on Google Colab T4 (~64 seconds), batch size 32, lr 5e-5, weight decay 0.01, warmup 100 steps, fp16. Best checkpoint selected by validation F1.
 
-### Generative Analyst — `iPwnds/finanalyst-qwen1.5b`
+### Generative Analyst - `iPwnds/finanalyst-qwen1.5b`
 
 Qwen2.5-1.5B-Instruct fine-tuned with QLoRA: 4-bit NF4 quantization, LoRA r=16 α=32 on q_proj/v_proj (2.18M trainable out of 1.54B total = 0.14%). Training: 3 epochs on T4 (~4 minutes), batch size 1, gradient accumulation 8, lr 2e-4. fp16 and bf16 both disabled due to Qwen's BFloat16 layer norms conflicting with PyTorch's AMP scaler. Gradient checkpointing enabled to reduce peak VRAM. Only the adapter (~8 MB) was pushed to HuggingFace; the 3 GB base model loads from Qwen's public repo at runtime. The adapter is applied via PEFT's `AutoPeftModelForCausalLM` without `merge_and_unload()` to keep peak RAM low on Apple Silicon.
 
